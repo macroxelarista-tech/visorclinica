@@ -172,5 +172,7 @@ async function init(){simplifyPanel();const saved=readConfig(CONF),draft=readCon
  navigator.locks.request('macroxel-hps-web-mirror:'+location.pathname,{ifAvailable:true},async lock=>{if(!lock){status('El espejo ya está abierto en otra pestaña. Cierra esa pestaña y recarga.','error');return;}busy=true;paint();try{if(typeof window.mxWebMirrorDatabase!=='function')throw Error(runtimeError||'El sistema principal no terminó de cargar. Recarga la página.');if(!saved||!session)await purge();else await window.mxWebMirrorDatabase();}catch(e){status('No se pudo abrir la copia local: '+e.message,'error');lockOK=false;busy=false;paint();return;}lockOK=true;busy=false;paint();
  if(saved&&session){cfg=saved;if($('mxWebDetails'))$('mxWebDetails').open=false;void connect(true);}else status(initial.url?'Conexión preparada. Ingresa tu cuenta autorizada.':'Configura la URL del Equipo 1 una sola vez.');
  await new Promise(()=>{});});window.addEventListener('online',()=>{if(tokens&&!busy)void tick()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tokens&&!busy)void tick()});}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+// Este script está antes del runtime principal en HTML. Durante los scripts
+// defer, readyState ya es "interactive", pero DOMContentLoaded aún no ocurrió.
+if(document.readyState==='complete')void init();else document.addEventListener('DOMContentLoaded',()=>void init(),{once:true});
 })();
