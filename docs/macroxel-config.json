@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "purpose": "hps-web-mirror",
+  "source": "Macroxel HPS",
+  "firebaseUrl": "",
+  "firebaseApiKey": "",
+  "hospital": "NODAL_INTERNO",
+  "readOnly": true
+}
