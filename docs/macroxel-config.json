@@ -2,7 +2,7 @@
   "version": 1,
   "purpose": "hps-web-mirror",
   "source": "Macroxel HPS",
-  "firebaseUrl": "",
+  "firebaseUrl": "https://fir-login-536b6-default-rtdb.firebaseio.com",
   "firebaseApiKey": "",
   "hospital": "NODAL_INTERNO",
   "readOnly": true
