@@ -1,4 +1,4 @@
-/* Macroxel HPS · espejo web de consulta v1.0.9 · progreso real, semáforo Firebase y sesión de consulta recordada y reconexión incremental, proyección clínica en memoria, configuración automática, protocolo nodal 2. No publica ni reserva equipos. */
+/* Macroxel HPS · espejo web de consulta v1.0.10 · semáforo superior integrado, progreso real, semáforo Firebase y sesión de consulta recordada y reconexión incremental, proyección clínica en memoria, configuración automática, protocolo nodal 2. No publica ni reserva equipos. */
 (()=>{
 'use strict';
 window.__mxWebMirror=true;
@@ -60,7 +60,16 @@ window.fetch=(input,init)=>{
 IDBDatabase.prototype.transaction=function(names,mode,...rest){if(this.name.startsWith('macroxel_hps_web_mirror_')&&mode==='readwrite')throw new DOMException('Espejo web de solo consulta','ReadOnlyError');return nativeTx.call(this,names,mode,...rest)};
 let firebaseState='offline',firebaseLast=0;
 function signalFirebase(state){if(state==='online')firebaseLast=Date.now();firebaseState=state;renderFirebase();}
-function renderFirebase(){const state=firebaseState==='online'&&Date.now()-firebaseLast>90000?'pending':firebaseState;const label=state==='online'?'Firebase conectado':state==='pending'?'Firebase · verificando':'Firebase sin conexión';for(const el of document.querySelectorAll('[data-mx-web-firebase]')){el.dataset.connection=state;el.textContent=label;}}
+function renderFirebase(){
+ const state=navigator.onLine===false?'offline':firebaseState==='online'&&Date.now()-firebaseLast>25000?'pending':firebaseState;
+ const label=state==='online'?'Firebase conectado · espejo web':state==='pending'?'Firebase · verificando':'Firebase sin conexión';
+ for(const el of document.querySelectorAll('[data-mx-web-firebase]')){if(el.dataset.connection!==state)el.dataset.connection=state;if(el.textContent!==label)el.textContent=label;}
+ const badge=$('mxFirebaseStatus');if(!badge)return;
+ const cls=state==='online'?'connected':state==='pending'?'warning':'offline';
+ if(badge.hidden)badge.hidden=false;if(badge.style.display==='none')badge.style.removeProperty('display');
+ for(const name of ['connected','warning','offline'])if(badge.classList.contains(name)!==(name===cls))badge.classList.toggle(name,name===cls);
+ if(badge.title!==label)badge.title=label;if(badge.getAttribute('aria-label')!==label)badge.setAttribute('aria-label',label);
+}
 function progress(label,done=null,total=null){const wrap=$('mxWebProgressWrap'),bar=$('mxWebProgress'),info=$('mxWebProgressText');if(!wrap||!bar||!info)return;wrap.hidden=false;if(total!==null&&total>0&&done!==null){bar.max=total;bar.value=Math.min(done,total);info.textContent=label+' · '+done.toLocaleString('es-MX')+'/'+total.toLocaleString('es-MX')+' · '+Math.floor(100*Math.min(done,total)/total)+'%';}else{bar.removeAttribute('value');info.textContent=label;}}
 function status(text,kind='wait'){lastStatus=text;lastKind=kind;$('mxWebMirrorStatus')&&( $('mxWebMirrorStatus').textContent=text,$('mxWebMirrorStatus').dataset.state=kind);const bar=$('mxWebMirrorBar');if(bar){bar.dataset.state=kind;const msg=$('mxWebBarMessage');if(msg)msg.textContent=text;}if(kind==='ok'||kind==='error'){const wrap=$('mxWebProgressWrap');if(wrap)wrap.hidden=true;}renderFirebase();}
 function paint(){const b=$('mxWebConnect'),s=$('mxWebRefresh'),d=$('mxWebDisconnect'),r=$('mxWebRefreshVisible');if(b)b.disabled=busy||!lockOK;if(s)s.disabled=busy||!tokens;if(r)r.disabled=busy||!tokens;if(d)d.disabled=busy||!cfg;const login=$('btnLogin');if(!busy&&$('mxWebProgressWrap'))$('mxWebProgressWrap').hidden=true;if(login)login.title=window.mxWebMirrorReady()?'Entrar con tu usuario del hospital':busy?'Sincronización en proceso':'Conecta con tu cuenta autorizada';}
@@ -181,7 +190,7 @@ function simplifyPanel(){const panel=$('mxWebMirrorPanel'),grid=panel?.querySele
  const style=document.createElement('style');style.textContent='[data-mx-web-firebase]{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:inherit;margin:3px 0 6px}[data-mx-web-firebase]::before{content:"";display:inline-block;width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#dc2626}[data-mx-web-firebase][data-connection="online"]::before{background:#16a34a;box-shadow:0 0 0 3px #16a34a26}[data-mx-web-firebase][data-connection="pending"]::before{background:#eab308}#mxWebProgressWrap{margin:7px 0}#mxWebProgressWrap[hidden]{display:none!important}#mxWebProgress{display:block;width:100%;height:12px;accent-color:#16a34a}#mxWebProgressText{display:block;font-size:10px;font-weight:600;margin-top:4px}#mxWebMirrorBar [data-mx-web-firebase]{margin:0 8px}';document.head.append(style);
  const signal=document.createElement('span');signal.dataset.mxWebFirebase='';signal.setAttribute('role','status');intro?.after(signal);
  const wrap=document.createElement('div');wrap.id='mxWebProgressWrap';wrap.hidden=true;const bar=document.createElement('progress');bar.id='mxWebProgress';bar.setAttribute('aria-label','Avance de carga del espejo');const progressLabel=document.createElement('span');progressLabel.id='mxWebProgressText';progressLabel.setAttribute('aria-live','polite');wrap.append(bar,progressLabel);$('mxWebMirrorStatus')?.after(wrap);
- const top=$('mxWebMirrorBar');if(top){const version=document.createElement('strong');version.textContent='VERSIÓN WEB · HPS 1.0.9';const dot=document.createElement('span');dot.dataset.mxWebFirebase='';const msg=document.createElement('span');msg.id='mxWebBarMessage';top.replaceChildren(version,dot,msg);}
+ const top=$('mxWebMirrorBar');if(top){const version=document.createElement('strong');version.textContent='VERSIÓN WEB · HPS 1.0.10';const dot=document.createElement('span');dot.dataset.mxWebFirebase='';const msg=document.createElement('span');msg.id='mxWebBarMessage';top.replaceChildren(version,dot,msg);}
  renderFirebase();
  if(setup)setup.hidden=true;if(oldHint)oldHint.hidden=true;
  const details=document.createElement('details');details.id='mxWebDetails';details.open=true;const summary=document.createElement('summary');summary.textContent='Configurar conexión';summary.style.cssText='cursor:pointer;font-weight:800;margin:6px 0';details.append(summary);grid.before(details);details.append(grid);
@@ -195,6 +204,10 @@ async function init(){simplifyPanel();const saved=readConfig(CONF),draft=readCon
  const session=await savedSession();if($('mxWebRemember'))$('mxWebRemember').checked=true;
  $('mxWebConnect').onclick=()=>void connect();$('mxWebRefresh').onclick=()=>void tick();$('mxWebDisconnect').onclick=()=>void disconnect();$('mxWebPassword').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();void connect();}});
  installLoginGuard();document.addEventListener('click',guard,true);new MutationObserver(mount).observe(document.body,{attributes:true,attributeFilter:['class']});mount();
+ // El runtime de escritorio también actualiza este indicador. En el espejo,
+ // su estado debe corresponder únicamente a la lectura autenticada del nodal.
+ const originalBadge=$('mxFirebaseStatus');if(originalBadge)new MutationObserver(renderFirebase).observe(originalBadge,{attributes:true,attributeFilter:['class','hidden','style','title','aria-label']});
+ renderFirebase();setInterval(renderFirebase,5000);
  if(!navigator.locks){status('Abre el espejo en Chrome o Edge mediante HTTPS o localhost.','error');return;}
  navigator.locks.request('macroxel-hps-web-mirror:'+location.pathname,{ifAvailable:true},async lock=>{if(!lock){status('El espejo ya está abierto en otra pestaña. Cierra esa pestaña y recarga.','error');return;}busy=true;paint();try{if(typeof window.mxWebMirrorDatabase!=='function')throw Error(runtimeError||'El sistema principal no terminó de cargar. Recarga la página.');await window.mxWebMirrorDatabase();}catch(e){status('No se pudo abrir la copia local: '+e.message,'error');lockOK=false;busy=false;paint();return;}lockOK=true;busy=false;paint();
  if(saved&&session){cfg=saved;if($('mxWebDetails'))$('mxWebDetails').open=false;void connect(true);}else status(initial.url?'Conexión preparada. La copia local se conserva; ingresa tu cuenta autorizada.':'Configura la URL del Equipo 1 una sola vez.');
