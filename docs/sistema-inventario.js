@@ -14834,6 +14834,10 @@ async function mxRefreshCurrentUserPerms(){
 window.addEventListener('mx-hps-sync-applied',e=>{
   if(e.detail?.applied&&!e.detail.resetTotal&&e.detail.changedStores?.includes('users'))mxRefreshCurrentUserPerms().catch(console.warn);
 });
+/* Puentes del espejo: instalados antes de ejecutar la lógica de arranque.
+   El visor mantiene las comprobaciones originales de licencia y esquema. */
+window.mxWebMirrorDatabase=async()=>{await idbOpen();return db;};
+window.mxWebMirrorLicense=()=>verificarLicenciaAlInicio();
 async function boot(){
   const btnLogin = document.getElementById('btnLogin');
   const userInput = document.getElementById('lgUser');
@@ -39726,6 +39730,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule(0)});
 })();
 
-/* Puentes locales del espejo: no hay API Electron simulada ni escrituras nodales. */
-window.mxWebMirrorDatabase=async()=>{await idbOpen();return db;};
-window.mxWebMirrorLicense=()=>verificarLicenciaAlInicio();
+/* Puentes del espejo instalados antes del inicio de sesión. */
